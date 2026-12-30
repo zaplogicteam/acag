@@ -393,13 +393,25 @@
     setMsg("info", "Contacting ACAG API…");
 
     try {
-      const response = await fetch(`${API}?cnic=${encodeURIComponent(cnic)}`, {
+      const targetUrl = `${API}?cnic=${encodeURIComponent(cnic)}`;
+      const reqInit = {
         method: "GET",
         headers: {
           "Accept": "application/json, text/plain, */*",
           "Authorization": `Bearer ${token}`
         }
-      });
+      };
+
+      let response;
+      try {
+        response = await fetch(targetUrl, reqInit);
+      } catch (directErr) {
+        if (directErr instanceof TypeError) {
+          response = await fetch(`https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`, reqInit);
+        } else {
+          throw directErr;
+        }
+      }
 
       const bodyText = await response.text();
       let data;
